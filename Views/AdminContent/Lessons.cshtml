@@ -1,0 +1,60 @@
+@model AdminLessonListPage
+@{
+    ViewData["Title"] = "Admin · Lessons";
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Lessons</h1>
+    <div class="d-flex gap-2">
+        <a asp-action="QuestionPool" class="btn btn-outline-secondary">General question pool</a>
+        <a asp-action="NewLesson" class="btn btn-primary">New lesson</a>
+    </div>
+</div>
+<partial name="_Message" />
+
+<form method="get" class="row g-2 align-items-end mb-3" role="search">
+    <div class="col-md-6">
+        <label for="q" class="form-label">Search</label>
+        <input id="q" name="q" type="search" class="form-control" value="@Model.Search" placeholder="Title or slug" />
+    </div>
+    <div class="col-md-3">
+        <label for="status" class="form-label">Status</label>
+        <select id="status" name="status" class="form-select">
+            <option value="">All</option>
+            <option value="published" selected="@(Model.Status == "published")">Published</option>
+            <option value="draft" selected="@(Model.Status == "draft")">Draft</option>
+        </select>
+    </div>
+    <div class="col-md-3"><button type="submit" class="btn btn-outline-primary w-100">Filter</button></div>
+</form>
+
+@if (Model.Lessons.Count == 0)
+{
+    <p class="text-muted">No lessons found.</p>
+}
+else
+{
+    <table class="table align-middle">
+        <thead>
+            <tr><th scope="col">Title</th><th scope="col">Era</th><th scope="col">Weight</th><th scope="col">Status</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr>
+        </thead>
+        <tbody>
+            @foreach (var lesson in Model.Lessons)
+            {
+                <tr>
+                    <td>@lesson.TitleEn<div class="text-muted small">@lesson.Slug</div></td>
+                    <td>@LessonText.EraName(lesson.Era)</td>
+                    <td>@lesson.WorldWeight</td>
+                    <td>@(lesson.IsPublished ? "Published" : "Draft")</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="EditLesson" asp-route-id="@lesson.Id" class="btn btn-sm btn-outline-primary">Edit<span class="visually-hidden"> @lesson.TitleEn</span></a>
+                        <form asp-action="DeleteLesson" asp-route-id="@lesson.Id" method="post" class="d-inline"
+                              onsubmit="return confirm('Delete this lesson, its cards, questions and all player progress on it?')">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete<span class="visually-hidden"> @lesson.TitleEn</span></button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}

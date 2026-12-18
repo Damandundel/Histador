@@ -39,7 +39,7 @@ namespace Histador.Services
             return ids.Count == 0 ? null : ids[random.Next(ids.Count)];
         }
 
-        public Task<Lesson?> FindPublishedAsync(int id) =>
-            db.Lessons.AsNoTracking().Include(l => l.Countries).FirstOrDefaultAsync(l => l.Id == id && l.IsPublished);
+        public Task<Lesson?> FindAsync(int id, bool includeDrafts) =>
+            db.Lessons.AsNoTracking().Include(l => l.Countries).FirstOrDefaultAsync(l => l.Id == id && (l.IsPublished || includeDrafts));
     }
 }

@@ -1,0 +1,12 @@
+@model List<Question>
+@{
+    ViewData["Title"] = "Admin · General question pool";
+}
+
+<p><a asp-action="Lessons">← All lessons</a></p>
+<div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+    <h1 class="h3 mb-0">General question pool</h1>
+    <a asp-action="NewQuestion" class="btn btn-primary">Add question</a>
+</div>
+<p class="text-muted">Questions not tied to a lesson. Duels use them when two players have no passed lessons in common.</p>
+<partial name="_QuestionList" model="Model" />

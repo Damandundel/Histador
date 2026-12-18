@@ -1,0 +1,117 @@
+@model LessonEditPage
+@{
+    var f = Model.Form;
+    var lesson = Model.Lesson;
+    ViewData["Title"] = lesson is null ? "Admin · New lesson" : $"Admin · {lesson.TitleEn}";
+    var selected = f.CountryIds.ToHashSet();
+}
+
+<p><a asp-action="Lessons">← All lessons</a></p>
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">@(lesson is null ? "New lesson" : lesson.TitleEn)</h1>
+    @if (lesson is not null)
+    {
+        <a asp-controller="Lessons" asp-action="Play" asp-route-id="@lesson.Id" asp-route-preview="true" class="btn btn-outline-secondary" target="_blank">Preview</a>
+    }
+</div>
+<partial name="_Message" />
+
+@if (lesson is not null)
+{
+    <section class="admin-checklist mb-4" aria-labelledby="publish-heading">
+        <h2 id="publish-heading" class="h6">@(Model.PublishProblems.Count == 0 ? "✔ Ready to publish" : "Before this can be published")</h2>
+        @if (Model.PublishProblems.Count > 0)
+        {
+            <ul class="mb-0">@foreach (var p in Model.PublishProblems) { <li>@p</li> }</ul>
+        }
+    </section>
+}
+
+<form asp-action="SaveLesson" method="post">
+    <input type="hidden" asp-for="Form.Id" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <div class="row g-3">
+        <div class="col-md-6"><label asp-for="Form.TitleEn" class="form-label"></label><input asp-for="Form.TitleEn" class="form-control" /></div>
+        <div class="col-md-6"><label asp-for="Form.TitleBg" class="form-label"></label><input asp-for="Form.TitleBg" class="form-control" lang="bg" /></div>
+        <div class="col-md-6"><label asp-for="Form.SummaryEn" class="form-label"></label><textarea asp-for="Form.SummaryEn" class="form-control" rows="3"></textarea></div>
+        <div class="col-md-6"><label asp-for="Form.SummaryBg" class="form-label"></label><textarea asp-for="Form.SummaryBg" class="form-control" rows="3" lang="bg"></textarea></div>
+        <div class="col-md-6"><label asp-for="Form.Slug" class="form-label"></label><input asp-for="Form.Slug" class="form-control" /></div>
+        <div class="col-md-2"><label asp-for="Form.WorldWeight" class="form-label"></label><input asp-for="Form.WorldWeight" class="form-control" min="1" max="100" /></div>
+        <div class="col-md-2"><label asp-for="Form.EstimatedMinutes" class="form-label"></label><input asp-for="Form.EstimatedMinutes" class="form-control" min="1" max="60" /></div>
+        <div class="col-md-2">
+            <label asp-for="Form.Era" class="form-label"></label>
+            <select asp-for="Form.Era" class="form-select">
+                @foreach (var era in Enum.GetValues<Era>()) { <option value="@era" selected="@(f.Era == era)">@LessonText.EraName(era)</option> }
+            </select>
+        </div>
+        <div class="col-12">
+            <fieldset>
+                <legend class="form-label fs-6">Countries involved (@selected.Count selected)</legend>
+                <label for="country-filter" class="visually-hidden">Filter countries</label>
+                <input id="country-filter" type="search" class="form-control mb-2" placeholder="Filter countries…" autocomplete="off" />
+                <div class="admin-countries" id="country-list">
+                    @foreach (var c in Model.AllCountries.OrderByDescending(c => selected.Contains(c.Id)))
+                    {
+                        <div class="form-check" data-name="@($"{c.NameEn} {c.NameBg} {c.IsoAlpha2}".ToLowerInvariant())">
+                            <input class="form-check-input" type="checkbox" name="Form.CountryIds" value="@c.Id" id="country-@c.Id" checked="@selected.Contains(c.Id)" />
+                            <label class="form-check-label" for="country-@c.Id">@c.NameEn</label>
+                        </div>
+                    }
+                </div>
+            </fieldset>
+        </div>
+        <div class="col-12"><label asp-for="Form.Sources" class="form-label"></label><textarea asp-for="Form.Sources" class="form-control" rows="3"></textarea></div>
+        <div class="col-12 form-check ms-2">
+            <input asp-for="Form.IsPublished" class="form-check-input" />
+            <label asp-for="Form.IsPublished" class="form-check-label"></label>
+        </div>
+    </div>
+    <button type="submit" class="btn btn-primary mt-3">Save lesson</button>
+</form>
+
+@if (lesson is not null)
+{
+    var cards = lesson.Cards.OrderBy(c => c.Order).ToList();
+    <section class="mt-5" aria-labelledby="cards-heading">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 id="cards-heading" class="h5 mb-0">Cards (@cards.Count)</h2>
+            <a asp-action="NewCard" asp-route-lessonId="@lesson.Id" class="btn btn-sm btn-primary">Add card</a>
+        </div>
+        <ol class="list-group list-group-numbered">
+            @for (var i = 0; i < cards.Count; i++)
+            {
+                var card = cards[i];
+                <li class="list-group-item d-flex gap-2 align-items-start">
+                    <div class="flex-grow-1 ms-1">
+                        <span class="badge bg-secondary">@card.Type</span>
+                        @if (string.IsNullOrWhiteSpace(card.BodyBg)) { <span class="badge bg-warning text-dark">No BG</span> }
+                        <div class="small mt-1">@(card.BodyEn.Length > 140 ? card.BodyEn[..140] + "…" : card.BodyEn)</div>
+                    </div>
+                    <div class="d-flex gap-1 flex-shrink-0">
+                        <form asp-action="MoveCard" asp-route-id="@card.Id" asp-route-up="true" method="post"><button class="btn btn-sm btn-outline-secondary" disabled="@(i == 0)" aria-label="Move card @(i + 1) up">↑</button></form>
+                        <form asp-action="MoveCard" asp-route-id="@card.Id" asp-route-up="false" method="post"><button class="btn btn-sm btn-outline-secondary" disabled="@(i == cards.Count - 1)" aria-label="Move card @(i + 1) down">↓</button></form>
+                        <a asp-action="EditCard" asp-route-id="@card.Id" class="btn btn-sm btn-outline-primary">Edit<span class="visually-hidden"> card @(i + 1)</span></a>
+                        <form asp-action="DeleteCard" asp-route-id="@card.Id" method="post" onsubmit="return confirm('Delete this card?')"><button class="btn btn-sm btn-outline-danger">Delete<span class="visually-hidden"> card @(i + 1)</span></button></form>
+                    </div>
+                </li>
+            }
+        </ol>
+    </section>
+
+    <section class="mt-5" aria-labelledby="questions-heading">
+        <div class="d-flex justify-content-between align-items-center mb-2">
+            <h2 id="questions-heading" class="h5 mb-0">Questions (@lesson.Questions.Count)</h2>
+            <a asp-action="NewQuestion" asp-route-lessonId="@lesson.Id" class="btn btn-sm btn-primary">Add question</a>
+        </div>
+        <partial name="_QuestionList" model="lesson.Questions.OrderBy(q => q.Id).ToList()" />
+    </section>
+}
+
+@section Scripts {
+    <script>
+        document.getElementById('country-filter').addEventListener('input', e => {
+            const term = e.target.value.trim().toLowerCase();
+            document.querySelectorAll('#country-list .form-check').forEach(row => row.hidden = !row.dataset.name.includes(term));
+        });
+    </script>
+}

@@ -3,6 +3,10 @@
     ViewData["Title"] = Model.Lesson.Title;
 }
 
+@if (Model.IsPreview)
+{
+    <div class="alert alert-warning" role="status">Admin preview@(Model.Lesson.IsPublished ? "" : " of a draft"). Progress isn't saved.</div>
+}
 @if (Model.IsRandom)
 {
     <div class="alert alert-info" role="status"><span aria-hidden="true">🎲</span> Random lesson: <strong>@Model.Lesson.Title</strong></div>

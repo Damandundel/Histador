@@ -32,6 +32,7 @@ public class AccessibilityTests : IClassFixture<HistadorAppFactory>
     {
         "/", "/Home/Privacy", "/Account/Login", "/Account/Register", "/Account/ForgotPassword",
         "/Map", "/Profile", "/Lessons", "/Random", "/Duels", "/Account/ChangePassword", "/Admin", "/Feedback",
+        "/Admin/Lessons", "/Admin/Lessons/New", "/Admin/Questions/Pool", "/Admin/Questions/New",
     };
 
     private string? _playerId;
@@ -44,7 +45,7 @@ public class AccessibilityTests : IClassFixture<HistadorAppFactory>
 
         _playerId ??= await CreatePlayerAsync();
         client.DefaultRequestHeaders.Add(TestAuthHandler.UserHeader, _playerId);
-        client.DefaultRequestHeaders.Add(TestAuthHandler.RolesHeader, url == "/Admin" ? "Player,Admin" : "Player");
+        client.DefaultRequestHeaders.Add(TestAuthHandler.RolesHeader, url.StartsWith("/Admin") ? "Player,Admin" : "Player");
         return client;
     }
 

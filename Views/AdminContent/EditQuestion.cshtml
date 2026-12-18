@@ -1,0 +1,74 @@
+@model QuestionEditPage
+@{
+    var f = Model.Form;
+    ViewData["Title"] = f.Id == 0 ? "Admin · New question" : "Admin · Edit question";
+}
+
+@if (Model.Lesson is not null)
+{
+    <p><a asp-action="EditLesson" asp-route-id="@Model.Lesson.Id">← Back to @Model.Lesson.TitleEn</a></p>
+}
+else
+{
+    <p><a asp-action="QuestionPool">← Back to the general pool</a></p>
+}
+<h1 class="h3">@(f.Id == 0 ? "New question" : "Edit question")</h1>
+
+<form asp-action="SaveQuestion" method="post">
+    <input type="hidden" asp-for="Form.Id" />
+    <input type="hidden" asp-for="Form.LessonId" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="Form.Type" class="form-label"></label>
+            <select asp-for="Form.Type" asp-items="Html.GetEnumSelectList<QuestionType>()" class="form-select"></select>
+        </div>
+        <div class="col-md-8 d-flex gap-4 align-items-end">
+            <div class="form-check"><input asp-for="Form.UseInQuiz" class="form-check-input" /><label asp-for="Form.UseInQuiz" class="form-check-label"></label></div>
+            <div class="form-check"><input asp-for="Form.UseInDuel" class="form-check-input" /><label asp-for="Form.UseInDuel" class="form-check-label"></label></div>
+        </div>
+        <div class="col-md-6"><label asp-for="Form.TextEn" class="form-label"></label><textarea asp-for="Form.TextEn" class="form-control" rows="2"></textarea></div>
+        <div class="col-md-6"><label asp-for="Form.TextBg" class="form-label"></label><textarea asp-for="Form.TextBg" class="form-control" rows="2" lang="bg"></textarea></div>
+    </div>
+
+    <div id="year-fields" class="mt-3">
+        <label asp-for="Form.CorrectYear" class="form-label"></label>
+        <input asp-for="Form.CorrectYear" class="form-control" style="max-width: 12rem" />
+    </div>
+
+    <fieldset id="choice-fields" class="mt-3">
+        <legend class="fs-6">Answer options (choose the correct one)</legend>
+        @for (var i = 0; i < f.Options.Count; i++)
+        {
+            <div class="row g-2 align-items-center mb-2">
+                <div class="col-auto form-check ms-2">
+                    <input class="form-check-input" type="radio" name="Form.CorrectIndex" value="@i" id="correct-@i" checked="@(f.CorrectIndex == i)" />
+                    <label class="form-check-label" for="correct-@i">Correct</label>
+                </div>
+                <div class="col">
+                    <label for="opt-en-@i" class="visually-hidden">Option @(i + 1) (EN)</label>
+                    <input id="opt-en-@i" name="Form.Options[@i].TextEn" value="@f.Options[i].TextEn" class="form-control" placeholder="Option @(i + 1) (EN)" maxlength="200" />
+                </div>
+                <div class="col">
+                    <label for="opt-bg-@i" class="visually-hidden">Option @(i + 1) (BG)</label>
+                    <input id="opt-bg-@i" name="Form.Options[@i].TextBg" value="@f.Options[i].TextBg" class="form-control" placeholder="Option @(i + 1) (BG)" maxlength="200" lang="bg" />
+                </div>
+            </div>
+        }
+    </fieldset>
+
+    <button type="submit" class="btn btn-primary mt-3">Save question</button>
+</form>
+
+@section Scripts {
+    <script>
+        const type = document.getElementById('Form_Type');
+        const sync = () => {
+            const isYear = type.options[type.selectedIndex].text === 'Year';
+            document.getElementById('year-fields').hidden = !isYear;
+            document.getElementById('choice-fields').hidden = isYear;
+        };
+        type.addEventListener('change', sync);
+        sync();
+    </script>
+}
