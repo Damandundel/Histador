@@ -19,6 +19,18 @@ namespace Histador.Models
 
     public enum Era { Ancient, Medieval, EarlyModern, Modern, Contemporary }
 
+    public static class LessonText
+    {
+        public static string EraName(Era era) => era switch
+        {
+            Era.Ancient => "Ancient",
+            Era.Medieval => "Medieval",
+            Era.EarlyModern => "Early modern",
+            Era.Modern => "Modern",
+            _ => "Contemporary",
+        };
+    }
+
     public class Lesson
     {
         public const int MinWorldWeight = 1;
@@ -107,6 +119,9 @@ namespace Histador.Models
 
     public class UserLessonProgress
     {
+        /// <summary>Minimum quiz grade (%) that counts as passed and reveals the map.</summary>
+        public const int PassMark = 60;
+
         public string UserId { get; set; } = string.Empty;
         public int LessonId { get; set; }
         public int LastCardIndex { get; set; }

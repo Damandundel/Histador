@@ -1,0 +1,74 @@
+@model LessonCatalogViewModel
+@{
+    ViewData["Title"] = "Lessons";
+    var anyFilter = Model.Era is not null || Model.CountryId is not null || !string.IsNullOrEmpty(Model.Search);
+}
+
+<h1 class="h3 mb-3">Lessons</h1>
+
+<form method="get" class="row g-2 align-items-end mb-4" role="search">
+    <div class="col-12 col-md-5">
+        <label for="q" class="form-label">Search</label>
+        <input id="q" name="q" type="search" class="form-control" value="@Model.Search" placeholder="e.g. Rome, revolution" />
+    </div>
+    <div class="col-6 col-md-2">
+        <label for="era" class="form-label">Era</label>
+        <select id="era" name="era" class="form-select">
+            <option value="">All eras</option>
+            @foreach (var era in Enum.GetValues<Era>())
+            {
+                <option value="@era" selected="@(Model.Era == era)">@LessonText.EraName(era)</option>
+            }
+        </select>
+    </div>
+    <div class="col-6 col-md-3">
+        <label for="country" class="form-label">Country</label>
+        <select id="country" name="country" class="form-select">
+            <option value="">All countries</option>
+            @foreach (var c in Model.Countries)
+            {
+                <option value="@c.Id" selected="@(Model.CountryId == c.Id)">@c.Name</option>
+            }
+        </select>
+    </div>
+    <div class="col-12 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+        @if (anyFilter)
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">Clear</a>
+        }
+    </div>
+</form>
+
+@if (Model.Lessons.Count == 0)
+{
+    <p class="text-muted">@(anyFilter ? "No lessons match these filters." : "No lessons have been published yet.")</p>
+}
+else
+{
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
+        @foreach (var item in Model.Lessons)
+        {
+            var lesson = item.Lesson;
+            var shown = lesson.Countries.Take(3).Select(c => c.Name);
+            var more = lesson.Countries.Count - 3;
+            <div class="col">
+                <article class="card h-100 lesson-card">
+                    <div class="card-body d-flex flex-column">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                            <h2 class="h5 card-title mb-0">@lesson.Title</h2>
+                            <span class="badge lesson-status lesson-status-@item.Status.ToString().ToLowerInvariant()">@item.StatusLabel</span>
+                        </div>
+                        <div class="text-muted small mb-2">@LessonText.EraName(lesson.Era) · @lesson.EstimatedMinutes min</div>
+                        <p class="card-text">@lesson.Summary</p>
+                        <div class="text-muted small mb-3">@string.Join(", ", shown)@(more > 0 ? $" +{more} more" : "")</div>
+                        <a asp-action="Play" asp-route-id="@lesson.Id" class="btn btn-outline-primary mt-auto align-self-start">
+                            @(item.Status switch { LessonStatus.InProgress => "Continue", LessonStatus.NotStarted => "Start", _ => "Review" })
+                            <span class="visually-hidden">@lesson.Title</span>
+                        </a>
+                    </div>
+                </article>
+            </div>
+        }
+    </div>
+}

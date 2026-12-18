@@ -1,0 +1,23 @@
+@model CardForm
+@{
+    ViewData["Title"] = Model.Id == 0 ? "Admin · New card" : "Admin · Edit card";
+}
+
+<p><a asp-action="EditLesson" asp-route-id="@Model.LessonId">← Back to the lesson</a></p>
+<h1 class="h3">@(Model.Id == 0 ? "New card" : "Edit card")</h1>
+
+<form asp-action="SaveCard" method="post">
+    <input type="hidden" asp-for="Id" />
+    <input type="hidden" asp-for="LessonId" />
+    <div asp-validation-summary="All" class="alert alert-danger" role="alert"></div>
+    <div class="row g-3">
+        <div class="col-md-4">
+            <label asp-for="Type" class="form-label"></label>
+            <select asp-for="Type" asp-items="Html.GetEnumSelectList<CardType>()" class="form-select"></select>
+        </div>
+        <div class="col-md-8"><label asp-for="ImageUrl" class="form-label"></label><input asp-for="ImageUrl" class="form-control" placeholder="https://…" /></div>
+        <div class="col-md-6"><label asp-for="BodyEn" class="form-label"></label><textarea asp-for="BodyEn" class="form-control" rows="8"></textarea></div>
+        <div class="col-md-6"><label asp-for="BodyBg" class="form-label"></label><textarea asp-for="BodyBg" class="form-control" rows="8" lang="bg"></textarea></div>
+    </div>
+    <button type="submit" class="btn btn-primary mt-3">Save card</button>
+</form>
