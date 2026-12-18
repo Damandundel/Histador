@@ -191,3 +191,10 @@ body {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+/* Lesson catalog */
+.lesson-status { font-weight: 600; white-space: nowrap; }
+.lesson-status-notstarted { background: #e9ecef; color: #343a40; }
+.lesson-status-inprogress { background: #fff3cd; color: #664d03; }
+.lesson-status-passed { background: #d1e7dd; color: #0a3622; }
+.lesson-status-failed { background: #f8d7da; color: #58151c; }
