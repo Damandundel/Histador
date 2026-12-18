@@ -29,9 +29,6 @@ namespace Histador.Controllers
         [HttpPost, ValidateAntiForgeryToken]
         public async Task<IActionResult> Complete(int id) =>
             await progress.CompleteAsync(users.GetUserId(User)!, id) ? NoContent() : BadRequest();
-
-        // Placeholder until the quiz (#15).
-        public IActionResult Quiz(int id) => View("ComingSoon", "Quiz");
     }
 
     public class RandomController(LessonCatalogService catalog) : Controller

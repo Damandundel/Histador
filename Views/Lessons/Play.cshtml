@@ -48,7 +48,7 @@
         {
             <p>You've finished this lesson. Ready for the quiz?</p>
             <div class="d-grid gap-2 d-sm-flex">
-                <a asp-action="Quiz" asp-route-id="@lesson.Id" class="btn btn-primary">Take the quiz</a>
+                <a asp-controller="Quiz" asp-action="Question" asp-route-lessonId="@lesson.Id" class="btn btn-primary">Take the quiz</a>
                 <button type="button" class="btn btn-outline-secondary" data-start="0">Read it again</button>
             </div>
         }
@@ -88,7 +88,7 @@
         {
             <h2 class="h5">Lesson complete!</h2>
             <p>Pass the quiz to clear the fog over the countries in this lesson.</p>
-            <a asp-action="Quiz" asp-route-id="@lesson.Id" class="btn btn-primary">Take the quiz</a>
+            <a asp-controller="Quiz" asp-action="Question" asp-route-lessonId="@lesson.Id" class="btn btn-primary">Take the quiz</a>
         }
     </section>
 

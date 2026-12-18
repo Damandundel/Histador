@@ -1,0 +1,41 @@
+@model QuizResultViewModel
+@{
+    ViewData["Title"] = "Quiz result";
+}
+
+<div class="lesson-player text-center">
+    <h1 class="h3">@(Model.Passed ? "Passed!" : "Not passed yet")</h1>
+    <p class="text-muted">@Model.LessonTitle</p>
+    <p class="display-4 mb-0">@Model.Attempt.Grade%</p>
+    <p class="text-muted">@Model.Attempt.Mistakes @(Model.Attempt.Mistakes == 1 ? "mistake" : "mistakes") · pass mark @UserLessonProgress.PassMark%</p>
+
+    @if (Model.EarnedHintPoint)
+    {
+        <p class="alert alert-warning fw-bold"><span aria-hidden="true">⭐</span> Perfect score: +1 hint point</p>
+    }
+    @if (Model.PreviousBest > Model.Attempt.Grade)
+    {
+        <p>Your best grade of @Model.PreviousBest% still counts.</p>
+    }
+
+    @if (Model.Passed)
+    {
+        <p>The fog is lifting over this lesson's countries.</p>
+    }
+    else
+    {
+        <p>Go through the lesson again to retake the quiz.</p>
+    }
+
+    <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+        @if (Model.Passed)
+        {
+            <a asp-controller="Map" asp-action="Index" class="btn btn-primary">See it on the map</a>
+        }
+        else
+        {
+            <a asp-controller="Lessons" asp-action="Play" asp-route-id="@Model.Attempt.LessonId" class="btn btn-primary">Review lesson</a>
+        }
+        <a asp-controller="Lessons" asp-action="Index" class="btn btn-outline-secondary">Back to lessons</a>
+    </div>
+</div>
