@@ -3,4 +3,8 @@
 }
 
 <h1 class="h3">Admin</h1>
-<p class="text-muted">Only administrators can see this area. The lesson and question editor will live here.</p>
+<p class="text-muted">Only administrators can see this area.</p>
+<div class="d-flex flex-wrap gap-2">
+    <a asp-controller="AdminContent" asp-action="Lessons" class="btn btn-primary">Lessons</a>
+    <a asp-controller="AdminContent" asp-action="QuestionPool" class="btn btn-outline-primary">General question pool</a>
+</div>

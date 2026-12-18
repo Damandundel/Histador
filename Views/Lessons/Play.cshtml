@@ -1,0 +1,19 @@
+@model LessonPlayViewModel
+@{
+    ViewData["Title"] = Model.Lesson.Title;
+}
+
+@if (Model.IsPreview)
+{
+    <div class="alert alert-warning" role="status">Admin preview@(Model.Lesson.IsPublished ? "" : " of a draft"). Progress isn't saved.</div>
+}
+@if (Model.IsRandom)
+{
+    <div class="alert alert-info" role="status"><span aria-hidden="true">🎲</span> Random lesson: <strong>@Model.Lesson.Title</strong></div>
+}
+
+<h1 class="h3">@Model.Lesson.Title</h1>
+<p class="text-muted">@LessonText.EraName(Model.Lesson.Era) · @Model.Lesson.EstimatedMinutes min · @string.Join(", ", Model.Lesson.Countries.Select(c => c.Name))</p>
+<p>@Model.Lesson.Summary</p>
+<p class="text-muted">The lesson player is coming soon.</p>
+<a asp-action="Index" class="btn btn-outline-secondary">Back to lessons</a>

@@ -19,6 +19,7 @@ namespace Histador
             builder.Services.AddHistadorIdentity();
             builder.Services.AddSingleton<IEmailSender, ConsoleEmailSender>();
             builder.Services.AddScoped<ProfileService>();
+            builder.Services.AddScoped<LessonCatalogService>();
             builder.Services.AddScoped<IFeedbackService, FeedbackService>();
 
             // Everything requires login unless a controller/action is marked [AllowAnonymous].
@@ -71,6 +72,12 @@ namespace Histador
             }
 
             await IdentitySeeder.SeedAsync(app.Services);
+
+            if (app.Environment.IsDevelopment() && !mode.Equals("None", StringComparison.OrdinalIgnoreCase))
+            {
+                await using var scope = app.Services.CreateAsyncScope();
+                await Data.Seed.DevContentSeeder.SeedAsync(scope.ServiceProvider.GetRequiredService<ApplicationDbContext>());
+            }
         }
     }
 }
