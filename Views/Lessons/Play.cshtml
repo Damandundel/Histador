@@ -1,19 +1,105 @@
 @model LessonPlayViewModel
+@using Histador.Services
+@inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 @{
-    ViewData["Title"] = Model.Lesson.Title;
+    var lesson = Model.Lesson;
+    var last = lesson.Cards.Count - 1;
+    var showGate = Model.QuizReady || Model.ResumeIndex > 0;
+    ViewData["Title"] = lesson.Title;
 }
 
 @if (Model.IsPreview)
 {
-    <div class="alert alert-warning" role="status">Admin preview@(Model.Lesson.IsPublished ? "" : " of a draft"). Progress isn't saved.</div>
+    <div class="alert alert-warning" role="status">Admin preview@(lesson.IsPublished ? "" : " of a draft"). Progress isn't saved.</div>
 }
 @if (Model.IsRandom)
 {
-    <div class="alert alert-info" role="status"><span aria-hidden="true">🎲</span> Random lesson: <strong>@Model.Lesson.Title</strong></div>
+    <div class="alert alert-info" role="status"><span aria-hidden="true">🎲</span> Random lesson: <strong>@lesson.Title</strong></div>
 }
 
-<h1 class="h3">@Model.Lesson.Title</h1>
-<p class="text-muted">@LessonText.EraName(Model.Lesson.Era) · @Model.Lesson.EstimatedMinutes min · @string.Join(", ", Model.Lesson.Countries.Select(c => c.Name))</p>
-<p>@Model.Lesson.Summary</p>
-<p class="text-muted">The lesson player is coming soon.</p>
-<a asp-action="Index" class="btn btn-outline-secondary">Back to lessons</a>
+<div id="lesson-player" class="lesson-player" data-resume="@Model.ResumeIndex" data-save="@(Model.IsPreview ? "false" : "true")"
+     data-save-url="@Url.Action("SaveCard", new { id = lesson.Id })" data-complete-url="@Url.Action("Complete", new { id = lesson.Id })"
+     data-token="@Antiforgery.GetAndStoreTokens(Context).RequestToken">
+    <div class="d-flex align-items-center gap-3 mb-3">
+        @if (Model.IsPreview)
+        {
+            <a asp-controller="AdminContent" asp-action="EditLesson" asp-route-id="@lesson.Id" class="btn btn-outline-secondary" aria-label="Close preview">✕</a>
+        }
+        else
+        {
+            <a asp-action="Index" id="lesson-quit" class="btn btn-outline-secondary" aria-label="Quit lesson">✕</a>
+        }
+        <div class="progress flex-grow-1">
+            <div id="lesson-progress" class="progress-bar bg-success" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="@lesson.Cards.Count" aria-valuenow="0"></div>
+        </div>
+        <span id="lesson-position" class="small text-muted text-nowrap"></span>
+    </div>
+
+    <h1 class="h4">@lesson.Title</h1>
+    <p class="text-muted small">@LessonText.EraName(lesson.Era) · @lesson.EstimatedMinutes min · @string.Join(", ", lesson.Countries.Select(c => c.Name))</p>
+
+    @if (lesson.Cards.Count == 0)
+    {
+        <p>This lesson has no cards yet.</p>
+    }
+
+    <div id="lesson-gate" hidden="@(!showGate)">
+        @if (Model.QuizReady)
+        {
+            <p>You've finished this lesson. Ready for the quiz?</p>
+            <div class="d-grid gap-2 d-sm-flex">
+                <a asp-action="Quiz" asp-route-id="@lesson.Id" class="btn btn-primary">Take the quiz</a>
+                <button type="button" class="btn btn-outline-secondary" data-start="0">Read it again</button>
+            </div>
+        }
+        else
+        {
+            <p>You stopped at card @(Model.ResumeIndex + 1) of @lesson.Cards.Count.</p>
+            <div class="d-grid gap-2 d-sm-flex">
+                <button type="button" class="btn btn-primary" data-start="@Model.ResumeIndex">Resume</button>
+                <button type="button" class="btn btn-outline-secondary" data-start="0">Start over</button>
+            </div>
+        }
+    </div>
+
+    @for (var i = 0; i <= last; i++)
+    {
+        var card = lesson.Cards[i];
+        <section class="player-card player-card-@card.Type.ToString().ToLowerInvariant()" tabindex="-1" aria-label="Card @(i + 1) of @lesson.Cards.Count" hidden="@(showGate || i > 0)">
+            @if (card.Type == CardType.FunFact)
+            {
+                <p class="fw-bold mb-2"><span aria-hidden="true">💡</span> Fun fact</p>
+            }
+            @if (!string.IsNullOrEmpty(card.ImageUrl))
+            {
+                @* The card text right below describes the picture. *@
+                <img src="@card.ImageUrl" alt="" class="img-fluid rounded mb-3" />
+            }
+            @MarkdownText.ToHtml(card.Body)
+        </section>
+    }
+
+    <section id="lesson-end" class="player-card" tabindex="-1" aria-label="Lesson complete" hidden>
+        @if (Model.IsPreview)
+        {
+            <p class="mb-0">End of the preview. Players get the quiz here.</p>
+        }
+        else
+        {
+            <h2 class="h5">Lesson complete!</h2>
+            <p>Pass the quiz to clear the fog over the countries in this lesson.</p>
+            <a asp-action="Quiz" asp-route-id="@lesson.Id" class="btn btn-primary">Take the quiz</a>
+        }
+    </section>
+
+    <p id="lesson-error" class="alert alert-danger mt-3" role="alert" hidden>Your progress couldn't be saved. Check your connection, then try again.</p>
+
+    <div id="lesson-nav" class="d-flex gap-2 mt-3" hidden="@(showGate || last < 0)">
+        <button type="button" id="lesson-back" class="btn btn-outline-secondary flex-fill">Back</button>
+        <button type="button" id="lesson-next" class="btn btn-primary flex-fill">Next</button>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="~/js/lesson-player.js" asp-append-version="true"></script>
+}

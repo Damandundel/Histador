@@ -30,5 +30,11 @@ namespace Histador.ViewModels
         int? CountryId,
         string? Search);
 
-    public record LessonPlayViewModel(Lesson Lesson, bool IsRandom, bool IsPreview = false);
+    public record LessonPlayViewModel(Lesson Lesson, bool IsRandom, bool IsPreview, UserLessonProgress? Progress)
+    {
+        public bool QuizReady => Progress?.LessonCompletedSinceLastQuiz == true;
+
+        /// <summary>Clamped, because an admin may have deleted cards since the player left.</summary>
+        public int ResumeIndex => Math.Clamp(Progress?.LastCardIndex ?? 0, 0, Math.Max(0, Lesson.Cards.Count - 1));
+    }
 }
