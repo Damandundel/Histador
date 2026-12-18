@@ -17,6 +17,7 @@ namespace Histador.Data
         public DbSet<Question> Questions => Set<Question>();
         public DbSet<AnswerOption> AnswerOptions => Set<AnswerOption>();
         public DbSet<UserLessonProgress> UserLessonProgress => Set<UserLessonProgress>();
+        public DbSet<ActiveQuiz> ActiveQuizzes => Set<ActiveQuiz>();
         public DbSet<QuizAttempt> QuizAttempts => Set<QuizAttempt>();
 
         protected override void OnModelCreating(ModelBuilder builder)
@@ -82,6 +83,14 @@ namespace Histador.Data
                 progress.HasKey(p => new { p.UserId, p.LessonId });
                 progress.HasOne<ApplicationUser>().WithMany().HasForeignKey(p => p.UserId).OnDelete(DeleteBehavior.Cascade);
                 progress.HasOne(p => p.Lesson).WithMany().HasForeignKey(p => p.LessonId).OnDelete(DeleteBehavior.Cascade);
+            });
+
+            builder.Entity<ActiveQuiz>(quiz =>
+            {
+                quiz.HasKey(q => new { q.UserId, q.LessonId });
+                quiz.Property(q => q.Answered).IsConcurrencyToken();
+                quiz.HasOne<ApplicationUser>().WithMany().HasForeignKey(q => q.UserId).OnDelete(DeleteBehavior.Cascade);
+                quiz.HasOne<Lesson>().WithMany().HasForeignKey(q => q.LessonId).OnDelete(DeleteBehavior.Cascade);
             });
 
             builder.Entity<QuizAttempt>(attempt =>

@@ -10,6 +10,8 @@ erDiagram
     Question ||--o{ AnswerOption : "4 for MultipleChoice"
     ApplicationUser ||--o{ UserLessonProgress : tracks
     Lesson ||--o{ UserLessonProgress : ""
+    ApplicationUser ||--o{ ActiveQuiz : "is taking"
+    Lesson ||--o{ ActiveQuiz : ""
     ApplicationUser ||--o{ QuizAttempt : takes
     Lesson ||--o{ QuizAttempt : ""
 
@@ -67,6 +69,13 @@ erDiagram
         int BestGrade
         bool PerfectAwarded
         bool LessonCompletedSinceLastQuiz
+    }
+    ActiveQuiz {
+        string UserId PK
+        int LessonId PK
+        json QuestionIds "in the order asked"
+        int Answered "concurrency token"
+        int Mistakes
     }
     QuizAttempt {
         int Id PK

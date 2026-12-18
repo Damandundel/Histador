@@ -1,0 +1,28 @@
+@model QuizFeedbackViewModel
+@using Histador.Services
+@{
+    ViewData["Title"] = $"Quiz: {Model.LessonTitle}";
+}
+
+<div class="lesson-player">
+    <p class="text-muted small mb-1">Quiz · @Model.LessonTitle · Question @Model.Number of @Model.Total</p>
+    <h1 class="h4 mb-3">@Model.Question.Text</h1>
+
+    <div class="alert @(Model.Correct ? "alert-success" : "alert-danger")" role="status">
+        <p class="fw-bold mb-1">@(Model.Correct ? "✔ Correct!" : "✘ Not quite.")</p>
+        <p class="mb-0">The answer is <strong>@Model.Answer</strong>.</p>
+    </div>
+    @if (Model.Reason is not null)
+    {
+        <blockquote class="border-start border-3 ps-3">@MarkdownText.ToHtml(Model.Reason)</blockquote>
+    }
+
+    @if (Model.AttemptId is not null)
+    {
+        <a asp-action="Result" asp-route-attemptId="@Model.AttemptId" class="btn btn-primary w-100" autofocus>See your result</a>
+    }
+    else
+    {
+        <a asp-action="Question" asp-route-lessonId="@Model.LessonId" class="btn btn-primary w-100" autofocus>Next question</a>
+    }
+</div>

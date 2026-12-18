@@ -139,6 +139,23 @@ namespace Histador.Models
         public Lesson? Lesson { get; set; }
     }
 
+    /// <summary>A quiz in progress. Kept on the server so a refresh can't reset it or reveal answers; deleted when finished.</summary>
+    public class ActiveQuiz
+    {
+        public string UserId { get; set; } = string.Empty;
+        public int LessonId { get; set; }
+
+        /// <summary>In the order they're asked.</summary>
+        public List<int> QuestionIds { get; set; } = [];
+
+        /// <summary>Also the concurrency token, so a double click can't count an answer twice.</summary>
+        public int Answered { get; set; }
+
+        public int Mistakes { get; set; }
+
+        public int CurrentQuestionId => QuestionIds[Answered];
+    }
+
     public class QuizAttempt
     {
         public int Id { get; set; }

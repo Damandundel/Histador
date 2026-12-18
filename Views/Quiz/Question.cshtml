@@ -1,0 +1,32 @@
+@model QuizQuestionViewModel
+@{
+    ViewData["Title"] = $"Quiz: {Model.LessonTitle}";
+}
+
+<div class="lesson-player">
+    <p class="text-muted small mb-1">Quiz · @Model.LessonTitle · Question @Model.Number of @Model.Total</p>
+    <div class="progress mb-3">
+        <div class="progress-bar bg-success" role="progressbar" aria-label="Quiz progress" style="width: @(100 * (Model.Number - 1) / Model.Total)%"
+             aria-valuemin="0" aria-valuemax="@Model.Total" aria-valuenow="@(Model.Number - 1)"></div>
+    </div>
+    <h1 class="h4 mb-3">@Model.Question.Text</h1>
+
+    <form asp-action="Answer" asp-route-lessonId="@Model.LessonId" method="post">
+        <input type="hidden" name="questionId" value="@Model.Question.Id" />
+        @if (Model.Question.Type == QuestionType.Year)
+        {
+            <label for="year" class="form-label">Year (within @Histador.Services.QuizService.YearTolerance years counts; use a minus for BC)</label>
+            <input id="year" name="year" type="number" step="1" class="form-control form-control-lg mb-3" required autofocus autocomplete="off" />
+            <button type="submit" class="btn btn-primary w-100">Check</button>
+        }
+        else
+        {
+            <div class="d-grid gap-2">
+                @foreach (var option in Model.Options)
+                {
+                    <button type="submit" name="optionId" value="@option.Id" class="btn btn-outline-primary btn-lg text-start">@option.Text</button>
+                }
+            </div>
+        }
+    </form>
+</div>
