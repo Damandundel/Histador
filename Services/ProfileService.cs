@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Histador.Services
 {
-    public class ProfileService(UserManager<ApplicationUser> users)
+    public class ProfileService(UserManager<ApplicationUser> users, ProgressService progress)
     {
         public Task<ApplicationUser?> FindByDisplayNameAsync(string displayName)
         {
@@ -16,7 +16,7 @@ namespace Histador.Services
 
         public async Task<ProfileViewModel> BuildAsync(ApplicationUser user, bool isOwnProfile)
         {
-            var worldPercent = await GetWorldPercentAsync(user.Id);
+            var worldPercent = await progress.GetWorldPercent(user.Id);
 
             return new ProfileViewModel
             {
@@ -36,8 +36,6 @@ namespace Histador.Services
                 DuelsLost = null,
             };
         }
-
-        private static Task<double> GetWorldPercentAsync(string userId) => Task.FromResult(0d);
 
         private static string GetInitials(string displayName)
         {

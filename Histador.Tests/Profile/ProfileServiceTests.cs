@@ -1,13 +1,19 @@
+using Histador.Data;
 using Histador.Identity;
 using Histador.Models;
 using Histador.Services;
 using Histador.Tests.Support;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace Histador.Tests.Profile;
 
 public class ProfileServiceTests
 {
+    private static ProfileService NewService(UserManager<ApplicationUser> users, AsyncServiceScope scope) =>
+        new(users, new ProgressService(scope.ServiceProvider.GetRequiredService<ApplicationDbContext>(), new MemoryCache(new MemoryCacheOptions())));
+
     private static async Task<ApplicationUser> CreateUserAsync(UserManager<ApplicationUser> users, string displayName, int hintPoints = 0)
     {
         var user = new ApplicationUser
@@ -31,7 +37,7 @@ public class ProfileServiceTests
         var users = IdentityTestHost.Users(scope);
         var user = await CreateUserAsync(users, "Napoleon", hintPoints: 7);
 
-        var profile = await new ProfileService(users).BuildAsync(user, isOwnProfile: true);
+        var profile = await NewService(users, scope).BuildAsync(user, isOwnProfile: true);
 
         Assert.Equal(7, profile.HintPoints);
     }
@@ -45,7 +51,7 @@ public class ProfileServiceTests
         var users = IdentityTestHost.Users(scope);
         var user = await CreateUserAsync(users, "Napoleon", hintPoints: 7);
 
-        var profile = await new ProfileService(users).BuildAsync(user, isOwnProfile: false);
+        var profile = await NewService(users, scope).BuildAsync(user, isOwnProfile: false);
 
         Assert.Null(profile.HintPoints);
     }
@@ -61,7 +67,7 @@ public class ProfileServiceTests
         await users.AddToRoleAsync(admin, Roles.Admin);
         var player = await CreateUserAsync(users, "Napoleon");
         await users.AddToRoleAsync(player, Roles.Player);
-        var service = new ProfileService(users);
+        var service = NewService(users, scope);
 
         Assert.True((await service.BuildAsync(admin, isOwnProfile: false)).IsAdmin);
         Assert.False((await service.BuildAsync(player, isOwnProfile: false)).IsAdmin);
@@ -76,7 +82,7 @@ public class ProfileServiceTests
         var users = IdentityTestHost.Users(scope);
         var user = await CreateUserAsync(users, "Napoleon");
 
-        var profile = await new ProfileService(users).BuildAsync(user, isOwnProfile: true);
+        var profile = await NewService(users, scope).BuildAsync(user, isOwnProfile: true);
 
         Assert.Equal(0, profile.Level);
         Assert.Equal(0d, profile.WorldPercent);
@@ -93,7 +99,7 @@ public class ProfileServiceTests
         await using var scope = host.Scope();
         var users = IdentityTestHost.Users(scope);
         var user = await CreateUserAsync(users, "Napoleon");
-        var service = new ProfileService(users);
+        var service = NewService(users, scope);
 
         var found = await service.FindByDisplayNameAsync("napoleon");
         var missing = await service.FindByDisplayNameAsync("Wellington");

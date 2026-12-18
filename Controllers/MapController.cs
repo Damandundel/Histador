@@ -1,14 +1,14 @@
+using Histador.Models;
+using Histador.Services;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Histador.Controllers
 {
     [Route("[controller]")]
-    public class MapController : Controller
+    public class MapController(ProgressService progress, UserManager<ApplicationUser> users) : Controller
     {
         [HttpGet]
-        public IActionResult Index()
-        {
-            return View();
-        }
+        public async Task<IActionResult> Index() => View(await progress.GetWorldPercent(users.GetUserId(User)!));
     }
 }

@@ -9,7 +9,7 @@ namespace Histador.ViewModels
     public record QuizFeedbackViewModel(
         int LessonId, string LessonTitle, Question Question, bool Correct, string Answer, string? Reason, int Number, int Total, int? AttemptId);
 
-    public record QuizResultViewModel(QuizAttempt Attempt, string LessonTitle, bool EarnedHintPoint, int? PreviousBest)
+    public record QuizResultViewModel(QuizAttempt Attempt, string LessonTitle, bool EarnedHintPoint, int? PreviousBest, double WorldPercentGained)
     {
         public bool Passed => Attempt.Grade >= UserLessonProgress.PassMark;
     }

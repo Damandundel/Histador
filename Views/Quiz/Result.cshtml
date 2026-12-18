@@ -20,7 +20,7 @@
 
     @if (Model.Passed)
     {
-        <p>The fog is lifting over this lesson's countries.</p>
+        <p class="fs-5 fw-bold">+@Model.WorldPercentGained.ToString("0.0")% of the world</p>
     }
     else
     {

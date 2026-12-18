@@ -22,6 +22,8 @@ namespace Histador
             builder.Services.AddScoped<LessonCatalogService>();
             builder.Services.AddScoped<LessonProgressService>();
             builder.Services.AddScoped<QuizService>();
+            builder.Services.AddMemoryCache();
+            builder.Services.AddScoped<ProgressService>();
             builder.Services.AddScoped<IFeedbackService, FeedbackService>();
 
             // Everything requires login unless a controller/action is marked [AllowAnonymous].

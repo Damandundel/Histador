@@ -1,32 +1,17 @@
+using Histador.Models;
+using Histador.Services;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Histador.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    public class ProgressController : ControllerBase
+    public class ProgressController(ProgressService progress, UserManager<ApplicationUser> users) : ControllerBase
     {
-        /// <summary>
-        /// Returns explored percentage per country keyed by ISO numeric code.
-        /// Basic placeholder data for Issue #20 world map & fog of war presentation.
-        /// </summary>
+        /// <summary>The player's explored % per country, keyed by ISO numeric code. Countries without lessons are left out.</summary>
         [HttpGet("countries")]
-        public IActionResult GetCountryProgress()
-        {
-            var countryProgress = new Dictionary<string, int>
-            {
-                { "840", 65 }, // United States
-                { "250", 80 }, // France
-                { "826", 50 }, // United Kingdom
-                { "100", 90 }, // Bulgaria
-                { "380", 75 }, // Italy
-                { "300", 60 }, // Greece
-                { "276", 40 }, // Germany
-                { "724", 30 }, // Spain
-                { "818", 55 }  // Egypt
-            };
-
-            return Ok(countryProgress);
-        }
+        public async Task<Dictionary<string, double>> GetCountryProgress() =>
+            (await progress.GetCountryPercents(users.GetUserId(User)!)).ToDictionary(c => c.Key, c => Math.Round(c.Value, 1));
     }
 }

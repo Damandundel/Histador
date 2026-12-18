@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Histador.Services
 {
-    public class QuizService(ApplicationDbContext db)
+    public class QuizService(ApplicationDbContext db, ProgressService mapProgress)
     {
         public const int YearTolerance = 2;
 
@@ -64,6 +64,8 @@ namespace Histador.Services
             {
                 return null; // the same answer arrived twice at once; the other request counted it
             }
+            if (attempt is not null)
+                mapProgress.Forget(userId);
 
             var answer = question.Type == QuestionType.Year
                 ? question.CorrectYear.ToString()!
@@ -82,7 +84,9 @@ namespace Histador.Services
                 .Select(a => a.Grade).ToListAsync();
             var title = (await db.Lessons.AsNoTracking().FirstAsync(l => l.Id == attempt.LessonId)).Title;
             var earnedHint = attempt.Grade == 100 && !earlier.Contains(100);
-            return new QuizResultViewModel(attempt, title, earnedHint, earlier.Count == 0 ? null : earlier.Max());
+            int? previousBest = earlier.Count == 0 ? null : earlier.Max();
+            var gain = await mapProgress.GetGainFromQuiz(userId, attempt.LessonId, previousBest, attempt.Grade);
+            return new QuizResultViewModel(attempt, title, earnedHint, previousBest, gain);
         }
 
         private Task<Question?> LoadQuestionAsync(int id) =>
