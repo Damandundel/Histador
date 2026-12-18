@@ -198,3 +198,9 @@ body {
 .lesson-status-inprogress { background: #fff3cd; color: #664d03; }
 .lesson-status-passed { background: #d1e7dd; color: #0a3622; }
 .lesson-status-failed { background: #f8d7da; color: #58151c; }
+
+/* Admin editor */
+.admin-countries { max-height: 16rem; overflow-y: auto; border: 1px solid #dee2e6; border-radius: 8px; padding: 8px 12px; columns: 3 14rem; }
+.admin-countries .form-check { break-inside: avoid; }
+.admin-checklist { background: #f6f7f9; border-radius: 12px; padding: 12px 16px; }
+.validation-summary-valid { display: none; } /* "All" summaries render an empty box until there's an error */

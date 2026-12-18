@@ -30,5 +30,5 @@ namespace Histador.ViewModels
         int? CountryId,
         string? Search);
 
-    public record LessonPlayViewModel(Lesson Lesson, bool IsRandom);
+    public record LessonPlayViewModel(Lesson Lesson, bool IsRandom, bool IsPreview = false);
 }
