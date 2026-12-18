@@ -71,6 +71,12 @@ namespace Histador
             }
 
             await IdentitySeeder.SeedAsync(app.Services);
+
+            if (app.Environment.IsDevelopment() && !mode.Equals("None", StringComparison.OrdinalIgnoreCase))
+            {
+                await using var scope = app.Services.CreateAsyncScope();
+                await Data.Seed.DevContentSeeder.SeedAsync(scope.ServiceProvider.GetRequiredService<ApplicationDbContext>());
+            }
         }
     }
 }

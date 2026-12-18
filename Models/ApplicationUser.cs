@@ -34,4 +34,12 @@ namespace Histador.Models
         public static string Normalize(string? language) =>
             language?.Trim().ToLowerInvariant() is Bulgarian ? Bulgarian : English;
     }
+
+    public static class Localized
+    {
+        /// <summary>Bulgarian text when the current UI culture is Bulgarian and a translation exists; otherwise English.</summary>
+        public static string Pick(string en, string? bg) =>
+            System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName == SupportedLanguages.Bulgarian
+            && !string.IsNullOrWhiteSpace(bg) ? bg : en;
+    }
 }
