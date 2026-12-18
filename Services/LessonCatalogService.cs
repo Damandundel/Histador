@@ -40,6 +40,6 @@ namespace Histador.Services
         }
 
         public Task<Lesson?> FindAsync(int id, bool includeDrafts) =>
-            db.Lessons.AsNoTracking().Include(l => l.Countries).FirstOrDefaultAsync(l => l.Id == id && (l.IsPublished || includeDrafts));
+            db.Lessons.AsNoTracking().Include(l => l.Countries).Include(l => l.Cards.OrderBy(c => c.Order)).FirstOrDefaultAsync(l => l.Id == id && (l.IsPublished || includeDrafts));
     }
 }

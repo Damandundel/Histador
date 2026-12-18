@@ -204,3 +204,11 @@ body {
 .admin-countries .form-check { break-inside: avoid; }
 .admin-checklist { background: #f6f7f9; border-radius: 12px; padding: 12px 16px; }
 .validation-summary-valid { display: none; } /* "All" summaries render an empty box until there's an error */
+
+/* Lesson player */
+.lesson-player { max-width: 40rem; margin: 0 auto; }
+.player-card { background: #f6f7f9; border-radius: 12px; padding: 20px; min-height: 12rem; font-size: 1.1rem; overflow-wrap: anywhere; }
+.player-card:focus { outline: none; } /* focused by script for screen readers, not a control */
+.player-card-funfact { background: #fff3cd; border: 2px solid #e0b93b; }
+.player-card > :last-child { margin-bottom: 0; }
+#lesson-nav[hidden] { display: none !important; } /* Bootstrap's .d-flex would win otherwise */
