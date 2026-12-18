@@ -5,6 +5,7 @@ using Histador.Services;
 using Histador.Tests.Support;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace Histador.Tests.Lessons;
@@ -24,8 +25,10 @@ public class QuizServiceTests : IDisposable
         _db.Users.Add(new ApplicationUser { Id = "u1", UserName = "u1", DisplayName = "Player1" });
         _db.Lessons.Add(_lesson);
         _db.SaveChanges();
-        _quizzes = new QuizService(_db);
+        _quizzes = new QuizService(_db, NewProgress(_db));
     }
+
+    private static ProgressService NewProgress(ApplicationDbContext db) => new(db, new MemoryCache(new MemoryCacheOptions()));
 
     private ApplicationDbContext NewContext() => new(new DbContextOptionsBuilder<ApplicationDbContext>().UseSqlite(_connection).Options);
 
@@ -87,7 +90,7 @@ public class QuizServiceTests : IDisposable
     [InlineData(59, false)]
     [InlineData(60, true)]
     public void Sixty_percent_is_the_pass_mark(int grade, bool passed) =>
-        Assert.Equal(passed, new ViewModels.QuizResultViewModel(new QuizAttempt { Grade = grade }, "t", false, null).Passed);
+        Assert.Equal(passed, new ViewModels.QuizResultViewModel(new QuizAttempt { Grade = grade }, "t", false, null, 0).Passed);
 
     [Fact]
     public async Task The_best_grade_is_kept_after_a_worse_retake()
@@ -142,7 +145,7 @@ public class QuizServiceTests : IDisposable
         var question = (await _quizzes.GetCurrentAsync("u1", _lesson.Id))!.Question; // _db now tracks Answered = 0
 
         await using var otherDb = NewContext();
-        var other = new QuizService(otherDb);
+        var other = new QuizService(otherDb, NewProgress(otherDb));
         Assert.NotNull(await other.AnswerAsync("u1", _lesson.Id, question.Id,
             question.Options.FirstOrDefault(o => o.IsCorrect)?.Id, question.CorrectYear));
 
@@ -191,6 +194,7 @@ public class QuizPagesTests(HistadorAppFactory app) : IClassFixture<HistadorAppF
         {
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             db.Users.Add(new ApplicationUser { Id = "quiz-player", UserName = "qp", DisplayName = "QuizPlayer" });
+            lesson.Countries = [db.Countries.Single(c => c.Id == 100)];
             db.Lessons.Add(lesson);
             await db.SaveChangesAsync();
         }
@@ -198,6 +202,8 @@ public class QuizPagesTests(HistadorAppFactory app) : IClassFixture<HistadorAppF
         client.DefaultRequestHeaders.Add(TestAuthHandler.UserHeader, "quiz-player");
         client.DefaultRequestHeaders.Add(TestAuthHandler.RolesHeader, "Player");
         var quizUrl = $"/Quiz/{lesson.Id}";
+
+        Assert.Contains("Level 0", await client.GetStringAsync("/Map"));
 
         // Locked until the lesson is done.
         Assert.Equal($"/Lessons/Play/{lesson.Id}", (await client.GetAsync(quizUrl)).Headers.Location!.OriginalString);
@@ -227,6 +233,12 @@ public class QuizPagesTests(HistadorAppFactory app) : IClassFixture<HistadorAppF
         var result = await client.GetStringAsync(resultUrl);
         Assert.Contains("100%", result);
         Assert.Contains("hint point", result);
+        Assert.Contains("of the world", result);
+
+        // The map and profile pick it up at once (this is the only published lesson).
+        Assert.Contains("Level 100", await client.GetStringAsync("/Map"));
+        Assert.Contains("Level 100", await client.GetStringAsync("/Profile"));
+        Assert.Equal("{\"100\":100}", await client.GetStringAsync("/api/progress/countries"));
 
         // Someone else's result is private.
         client.DefaultRequestHeaders.Remove(TestAuthHandler.UserHeader);
